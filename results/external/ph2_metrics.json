@@ -1,0 +1,48 @@
+{
+  "n": 200,
+  "melanomas": 40,
+  "exact_resized_rgb_overlap": 0,
+  "mapping": "PH2 common/atypical nevi are negatives and melanoma is positive",
+  "models": {
+    "typed_inv": {
+      "auroc": 0.8515625,
+      "auroc_ci": [
+        0.7921835937499999,
+        0.9073476562500001
+      ],
+      "average_precision": 0.6144635815844139,
+      "thresholds": {
+        "0.8": {
+          "sensitivity": 0.7,
+          "specificity": 0.75625
+        },
+        "0.9": {
+          "sensitivity": 0.875,
+          "specificity": 0.5625
+        }
+      }
+    },
+    "resnet18": {
+      "auroc": 0.87203125,
+      "auroc_ci": [
+        0.8045117187499999,
+        0.927984375
+      ],
+      "average_precision": 0.6932801302963686,
+      "thresholds": {
+        "0.8": {
+          "sensitivity": 0.6,
+          "specificity": 0.94375
+        },
+        "0.9": {
+          "sensitivity": 0.85,
+          "specificity": 0.8125
+        }
+      }
+    }
+  },
+  "paired_auroc_delta_brig_minus_resnet_ci": [
+    -0.06453124999999982,
+    0.023441406249999998
+  ]
+}

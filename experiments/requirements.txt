@@ -1,0 +1,10 @@
+# Install CUDA-capable torch and torchvision for training using pytorch.org.
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+opencv-python
+Pillow
+matplotlib
+timm
