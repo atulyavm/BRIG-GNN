@@ -1,7 +1,8 @@
-# Dataset sources
+# Dataset sources and required archive layout
 
-- [HAM10000 images and metadata](https://doi.org/10.7910/DVN/DBW86T)
-- [HAM10000 lesion masks](https://www.kaggle.com/datasets/tschandl/ham10000-lesion-segmentations)
-- [PH2 external benchmark](https://www.fc.up.pt/addi/ph2%20database.html)
+- [HAM10000 publisher record](https://doi.org/10.7910/DVN/DBW86T). The [Kaggle HAM10000 archive](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) is the simpler input for this runner. Download the full ZIP and save it as `data/ham10000.zip` under the experiments directory. It must contain `HAM10000_metadata.csv` and all 10,015 ISIC JPEGs. The code finds them by basename inside folders.
+- If using the split Harvard Dataverse release, extract both image ZIP parts, convert the tab-separated metadata to a comma-separated file named `HAM10000_metadata.csv` without changing IDs or headers, and create one real ZIP with the JPEGs and CSV. A ZIP containing the two unopened image archives will not work.
+- [Kaggle lesion masks](https://www.kaggle.com/datasets/tschandl/ham10000-lesion-segmentations) or [the mask file in the Harvard Dataverse record](https://doi.org/10.7910/DVN/DBW86T/EGDUDF). Save the mask ZIP as `data/masks.zip`. It must contain the PNG masks whose filenames match the ISIC IDs.
+- [PH2 original project page](https://www.fc.up.pt/addi/ph2%20database.html) and [PH2 archive listing with the original folder layout](https://www.kaggle.com/datasets/spacesurfer/ph2-dataset). PH2 is optional for the primary HAM10000 experiments. If you have obtained the original release in RAR format, extract it and re-zip the `PH2Dataset` directory as `data/ph2.zip`. The script needs `PH2_dataset.txt` inside that directory and the original nested `_Dermoscopic_Image` BMP files.
 
-The paper uses 10,015 HAM10000 images in seven classes. PH2 is used for the separate binary melanoma-versus-nevi evaluation. Obtain the data from the providers and follow their terms. The ZIP includes derived evidence figures, split manifests and predictions.
+Use the datasets under their providers' terms. This public repository contains aggregate results.

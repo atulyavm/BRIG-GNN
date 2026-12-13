@@ -1,7 +1,7 @@
 # Reproduce the BRIG-GNN experiments
 
-1. Open a terminal in `experiments`. Set up a Python environment with CUDA-enabled PyTorch and matching torchvision. Run `python -m pip install -r requirements.txt`.
-2. Download the HAM10000 archive, binary lesion masks, and optional PH2 archive from `docs/DATASET_LINKS.md`. Place them in this directory's `data` folder as `ham10000.zip`, `masks.zip`, and `ph2.zip`.
+1. Open a terminal in `experiments`. Create a Python environment. The reported runs used Python 3.14.2, PyTorch 2.10.0+cu128 and torchvision 0.25.0+cu128. Install compatible [PyTorch and torchvision](https://pytorch.org/get-started/locally/) for your hardware, then run `python -m pip install -r requirements.txt`. CUDA is required for full training. The single-image demo can use CPU builds.
+2. Follow the [dataset guide](DATASET_LINKS.md) to prepare `data/ham10000.zip` and `data/masks.zip`. Prepare `data/ph2.zip` only for the optional PH2 benchmark. The original split Dataverse downloads need to be assembled as described in the guide.
 3. Run the commands below in order. Torchvision downloads its pretrained ResNet weights on first use. The training path requires a CUDA GPU and sufficient storage for data and fold checkpoints.
 
 ```text
@@ -14,4 +14,4 @@ python -u run_cnn_control.py
 python -u external_ph2.py
 ```
 
-Final reports appear under `runs/summary`, `runs/fusion`, `runs/cnn_control`, and `runs/external`. Aggregate outputs are under `results`. The grouped folds and threshold selection are documented in the paper. `external_ph2.py` is optional for the primary HAM10000 experiments.
+Final reports appear under `runs/summary`, `runs/fusion`, `runs/cnn_control`, and `runs/external`. Aggregate reference metrics are available in the repository `results` directory. The grouped folds and threshold selection are documented in the paper. `external_ph2.py` is optional for the primary HAM10000 experiments.
