@@ -15,3 +15,7 @@ python -u external_ph2.py
 ```
 
 Final reports appear under `runs/summary`, `runs/fusion`, `runs/cnn_control`, and `runs/external`. Aggregate reference metrics are available in the repository `results` directory. The grouped folds and threshold selection are documented in the paper. `external_ph2.py` is optional for the primary HAM10000 experiments.
+
+## Reviewer analyses
+
+After the primary runs reproduce the five folds, run `python -u run_reviewer_controls.py` from `experiments` to fit the widened, shuffled-relation and mask-source controls. Run `python reviewer_statistics.py` to recompute held-out intervals and generate aggregate fold records. `reviewer_supplement.py` takes the statistics JSON and an output PDF path. The public repository includes aggregate records.
