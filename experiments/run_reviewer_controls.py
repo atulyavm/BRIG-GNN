@@ -45,6 +45,7 @@ def shuffle_relations(graphs, seed):
 
 
 def run(folds, output):
+    torch.set_float32_matmul_precision("high")
     cv2.setNumThreads(1)
     cache = DATA / "cache_128"
     images, masks = [np.load(cache / f"{name}.npy") for name in ("images", "masks")]

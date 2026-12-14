@@ -24,24 +24,30 @@ def macro_f1(target, pred, w):
                      where=denominator != 0).mean(1)
 
 
+def compare_false_positives(a, b, weight):
+    negatives = a.target.to_numpy() != 4
+    fp_a = a["mel_0.9"].to_numpy(dtype=bool) & negatives
+    fp_b = b["mel_0.9"].to_numpy(dtype=bool) & negatives
+    observed = int(fp_a.sum() - fp_b.sum())
+    resampled = weight[:, fp_a].sum(1) - weight[:, fp_b].sum(1)
+    return {
+        "false_positive_count_difference": ci(observed, resampled),
+        "specificity_difference": ci(-observed / negatives.sum(), -resampled / weight[:, negatives].sum(1)),
+    }
+
+
 def run(runs):
     graph = pd.read_csv(runs / "summary/typed_inv_out_of_fold.csv").sort_values("image_id").reset_index(drop=True)
     cnn = pd.read_csv(runs / "summary/resnet18_out_of_fold.csv").sort_values("image_id").reset_index(drop=True)
     keys = ["image_id", "target", "partition_group", "fold"]
     assert graph[keys].equals(cnn[keys]) and len(graph) == graph.image_id.nunique() == 10015
     w = bootstrap_weights(graph, 1000)
-    negatives = graph.target.to_numpy() != 4
-    a = graph["mel_0.9"].to_numpy(dtype=bool)
-    b = cnn["mel_0.9"].to_numpy(dtype=bool)
-    fp_a, fp_b = a & negatives, b & negatives
-    observed = int(fp_a.sum()-fp_b.sum())
-    differences = w[:,fp_a].sum(1)-w[:,fp_b].sum(1)
+    graph_mix = pd.read_csv(runs / "fusion/fusion_out_of_fold.csv").sort_values("image_id").reset_index(drop=True)
+    cnn_mix = pd.read_csv(runs / "cnn_control/cnn_cnn_out_of_fold.csv").sort_values("image_id").reset_index(drop=True)
+    assert graph_mix[keys].equals(graph[keys]) and cnn_mix[keys].equals(graph[keys])
     result = {
-        "operating_point": {
-            "false_positive_count_difference": ci(observed,differences),
-            "specificity_difference": ci(-observed/negatives.sum(), -differences/w[:,negatives].sum(1)),
-            "by_fold": {},
-        },
+        "operating_point": {**compare_false_positives(graph, cnn, w), "by_fold": {}},
+        "fusion_operating_point": compare_false_positives(graph_mix, cnn_mix, w),
         "segmentation_by_fold": {},
         "checkpoint_selection": {},
     }
@@ -59,7 +65,7 @@ def run(runs):
         }
         result["checkpoint_selection"][str(n)]["unet"] = json.loads((folder/"segmentation_history.json").read_text())
         operation = {}
-        for name, f in [("brig", graph), ("resnet18", cnn)]:
+        for name, f in [("brig", graph), ("resnet18", cnn), ("cnn_gnn", graph_mix), ("cnn_cnn", cnn_mix)]:
             frame=f[f.fold==n]
             operation[name]={str(q):{"tp":int((frame[f"mel_{q}"] & (frame.target==4)).sum()),
                                       "fp":int((frame[f"mel_{q}"] & (frame.target!=4)).sum()),
