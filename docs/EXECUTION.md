@@ -19,3 +19,15 @@ Final reports appear under `runs/summary`, `runs/fusion`, `runs/cnn_control`, an
 ## Reviewer analyses
 
 After the primary runs reproduce the five folds, run `python -u run_reviewer_controls.py` from `experiments` to fit the widened, shuffled-relation and mask-source controls. Run `python reviewer_statistics.py` to recompute held-out intervals and generate aggregate fold records. `reviewer_supplement.py` takes the statistics JSON and an output PDF path. The public repository includes aggregate records.
+
+## Three-seed study
+
+Run the original fold commands first. Then use the same manifests to retrain both additional schedules from the experiments directory.
+
+```text
+python -u run_folds.py --seed-offset 1000 --output-root runs/three_seed/offset1000 --save-validation --graph-models gat typed typed_inv --image-models resnet18 efficientnet_b0
+python -u run_folds.py --seed-offset 2000 --output-root runs/three_seed/offset2000 --save-validation --graph-models gat typed typed_inv --image-models resnet18 efficientnet_b0
+python summarize_three_seeds.py
+```
+
+The summary validates fold assignments, computes fusion weights from inner-validation probabilities, and scores the saved outer predictions. Each seed offset uses a separate checkpoint folder.

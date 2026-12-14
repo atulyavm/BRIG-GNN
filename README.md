@@ -4,7 +4,11 @@ BRIG-GNN studies whether lesion-boundary information improves superpixel graph c
 
 ## Main findings
 
-On five lesion-grouped HAM10000 folds, typed attention improved pooled macro-F1 by 3.98 percentage points over untyped attention (paired 95% CI +2.03 to +5.94). Pooled macro-F1 was 63.71% for ResNet-18, 65.05% for CNN–GNN and 67.15% for the matched CNN–CNN ensemble.
+Across three training seed schedules on the same five lesion-grouped HAM10000 folds, typed attention led untyped attention by +3.98, +0.12, and +0.25 percentage points in pooled macro-F1 (mean +1.45). Standalone BRIG-GNN trailed ResNet-18 by 12.23 points on average. CNN–GNN trailed CNN–CNN by 1.68 points on average, and both rankings held in all three schedules.
+
+The parameter-matched and shuffled-label controls from the original schedule had paired intervals that included zero. The independent effect of boundary labels remains uncertain.
+
+See the [three-seed results](results/three_seed_summary.json) and [reproduction commands](docs/EXECUTION.md#three-seed-study).
 
 ## Run the experiments
 
