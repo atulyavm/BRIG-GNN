@@ -194,7 +194,7 @@ def graph_input(graphs, rows, altered=False):
     return (change if altered else x)[rows].float(), edges[rows], relations[rows].long(), nodes[rows]
 
 
-def train_model(folder, name, model, forward, labels, ids, split, seed, epochs, batch, lr, augment_graph=False):
+def train_model(folder, name, model, forward, labels, ids, split, seed, epochs, batch, lr, augment_graph=False, save_validation=False):
     seed_all(seed)
     path = folder / f"{name}.pt"
     counts = torch.bincount(labels[split["train"]], minlength=7)
@@ -235,6 +235,14 @@ def train_model(folder, name, model, forward, labels, ids, split, seed, epochs, 
     ck = torch.load(path, map_location="cuda", weights_only=True)
     model.load_state_dict(ck["state"])
     valid_p = predict(split["val"])
+    if save_validation:
+        validation_idx = split["val"].cpu().numpy()
+        validation_frame = pd.DataFrame(valid_p, columns=[f"p_{code}" for code in CODES])
+        validation_frame.insert(0, "target", labels[split["val"]].cpu().numpy())
+        validation_frame.insert(0, "image_id", ids[validation_idx])
+        validation_file = folder / f"{name}_validation.csv"
+        validation_frame.to_csv(validation_file.with_suffix(".tmp"), index=False)
+        validation_file.with_suffix(".tmp").replace(validation_file)
     test_p = predict(split["test"])
     pert_p = predict(split["test"], True)
     test_idx = split["test"].cpu().numpy()
@@ -305,7 +313,7 @@ def attribution_probe(folder, graphs, split, seed, ids):
     pd.DataFrame(records).to_csv(folder/"attribution_probe.csv",index=False)
 
 
-def run(folds, size, seg_epochs, graph_epochs, image_epochs, mask_controls=False, image_models=("resnet18",), graph_models=VARIANTS):
+def run(folds, size, seg_epochs, graph_epochs, image_epochs, mask_controls=False, image_models=("resnet18",), graph_models=VARIANTS, seed_offset=0, save_validation=False):
     from torchvision.models import EfficientNet_B0_Weights, ResNet18_Weights, efficientnet_b0, resnet18
     torch.set_float32_matmul_precision("high")
     cv2.setNumThreads(1)
@@ -329,10 +337,12 @@ def run(folds, size, seg_epochs, graph_epochs, image_epochs, mask_controls=False
         manifest = pd.read_csv(folder/"manifest.csv")
         assert np.array_equal(ids, manifest.image_id)
         split = {s:torch.as_tensor(np.flatnonzero(manifest.split==s),device="cuda") for s in ["train","val","test"]}
-        seed = 41+f
+        seed = 41+f+seed_offset
         config = dict(size=size, seed=seed, segmentation_epochs=seg_epochs, graph_epochs=graph_epochs, image_epochs=image_epochs,
                       graph_batch=64, image_batch=32, image_models=list(image_models), graph_models=list(graph_models),
                       mask_controls=mask_controls)
+        if save_validation:
+            config["save_validation"] = True
         old_config = folder/"run_config.json"
         if old_config.exists() and json.loads(old_config.read_text()) != config:
             raise ValueError(f"Run configuration differs in {folder}")
@@ -359,7 +369,7 @@ def run(folds, size, seg_epochs, graph_epochs, image_epochs, mask_controls=False
                 continue
             seed_all(seed)
             train_model(folder,name,GraphModel(name).cuda(),lambda m,r,a,t:m(*graph_input(graphs,r,a)),
-                        labels,ids,split,seed,graph_epochs,64,1e-3,name in ("typed_aug","typed_inv"))
+                        labels,ids,split,seed,graph_epochs,64,1e-3,name in ("typed_aug","typed_inv"), save_validation=save_validation)
         if "typed_inv" in graph_models and not (folder/"attribution_probe.csv").exists():
             attribution_probe(folder, graphs, split, seed, ids)
         if not mask_controls or partitions is None:
@@ -388,7 +398,7 @@ def run(folds, size, seg_epochs, graph_epochs, image_epochs, mask_controls=False
                 import timm
                 baseline=timm.create_model("deit_small_patch16_224.fb_in1k", pretrained=True, img_size=size, num_classes=7)
             train_model(folder,name,baseline.cuda().to(memory_format=torch.channels_last),forward_image,labels,ids,
-                        split,seed,image_epochs,32,1e-4)
+                        split,seed,image_epochs,32,1e-4,save_validation=save_validation)
         del other_cuda
         if mask_controls:
             for source, alt_masks in [("expert", masks), ("none", np.zeros_like(masks))]:
@@ -419,7 +429,11 @@ if __name__ == "__main__":
     p.add_argument("--image-models",nargs="+",default=["resnet18","efficientnet_b0","deit_small"])
     p.add_argument("--graph-models",nargs="+",choices=VARIANTS,default=list(VARIANTS))
     p.add_argument("--output-root",type=Path,default=RUNS)
+    p.add_argument("--seed-offset",type=int,default=0)
+    p.add_argument("--save-validation",action="store_true")
     args=p.parse_args()
+    if args.seed_offset and args.output_root.resolve()==RUNS.resolve():
+        p.error("Use a separate output root for a new seed")
     if args.output_root.resolve()!=RUNS.resolve():
         import shutil
         for index in range(1,6):
@@ -427,4 +441,4 @@ if __name__ == "__main__":
             target.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(RUNS/f"fold{index}"/"manifest.csv",target/"manifest.csv")
         RUNS=args.output_root
-    run(args.folds,args.size,args.seg_epochs,args.graph_epochs,args.image_epochs,args.mask_controls,args.image_models,args.graph_models)
+    run(args.folds,args.size,args.seg_epochs,args.graph_epochs,args.image_epochs,args.mask_controls,args.image_models,args.graph_models,args.seed_offset,args.save_validation)
