@@ -31,3 +31,24 @@ python summarize_three_seeds.py
 ```
 
 The summary validates fold assignments, computes fusion weights from inner-validation probabilities, and scores the saved outer predictions. Each seed offset uses a separate checkpoint folder.
+
+## Extended graph controls and contour evaluation
+
+After the original controls and both repeat schedules above, run the following from the experiments directory using the same data cache.
+
+```text
+python run_reviewer_controls.py --offset 1000
+python run_reviewer_controls.py --offset 2000
+python summarize_controls.py
+python boundary_metrics.py
+```
+
+Each repeat fits eight models per fold. These include the augmented typed model without consistency training, widened attention, shuffled edge types, three untyped models with augmentation and consistency, and two typed models with alternative mask features. The initial schedule reuses its original augmented and mask models. Keep the offset folders separate. The trainer skips finished model JSON files. Use fresh output folders when changing the protocol.
+
+The expert and zero-mask variants retrain graph heads. They retain the same superpixels, appearance features and background interventions protected by predicted masks within a fold and schedule. Zeroing mask features assigns all edges the context type. The shuffled model uses a fixed permutation seed per fold. Training uses natural logarithms for JS loss and evaluation uses base two for JS drift.
+
+The controls summary checks fold assignments, unique test coverage, labels and probabilities. Macro-F1 is computed on pooled out-of-fold predictions. The same 1,000 bootstrap draws resample intact lesion groups within each fold across all schedules. The reported intervals describe the average paired difference conditional on the fitted models. They do not estimate uncertainty across future training seeds. Comparisons are exploratory with no multiplicity correction.
+
+Boundary evaluation uses one held-out prediction per image per schedule at 128 by 128 pixels. We subtract a 3 by 3 square erosion with zero padding to get the inner contour. Boundary F1 uses the harmonic mean of bidirectional contour match fractions within two pixels (Euclidean). HD95 is the larger of the two directional 95th percentiles of nearest contour distances in pixels. Both metrics are averaged over images. A single empty contour gets F1 zero, two empty contours get F1 one, and HD95 is undefined for either case. The counts are included in the output. These are image-space distances with no physical calibration.
+
+Outputs are runs/controls_summary.json and runs/boundary.json. Only aggregate files are published.

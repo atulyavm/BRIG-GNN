@@ -1,0 +1,175 @@
+{
+  "schedules": {
+    "0": {
+      "pooled_macro_f1": {
+        "gat": 0.4920332769112104,
+        "gat_capacity": 0.520639509467929,
+        "resnet18": 0.6370859509959627,
+        "typed": 0.5318600818176292,
+        "typed_aug": 0.5122645016122334,
+        "typed_inv": 0.5077278974798823,
+        "typed_inv_expert": 0.5256720546692849,
+        "typed_inv_none": 0.5123800381404614,
+        "typed_inv_untyped_expert": 0.5266948654666316,
+        "typed_inv_untyped_none": 0.5143455296096853,
+        "typed_inv_untyped_pred": 0.5128607070425955,
+        "typed_shuffle": 0.5153640690815589
+      },
+      "typed_minus_gat": 0.03982680490641882,
+      "typed_minus_gat_capacity": 0.011220572349700197,
+      "typed_minus_typed_shuffle": 0.016496012736070376,
+      "typed_aug_minus_typed": -0.01959558020539587,
+      "typed_inv_minus_typed_aug": -0.004536604132351019,
+      "typed_inv_minus_typed_inv_untyped_pred": -0.005132809562713114,
+      "typed_inv_expert_minus_typed_inv": 0.017944157189402565,
+      "typed_inv_none_minus_typed_inv": 0.004652140660579063,
+      "typed_inv_expert_minus_typed_inv_untyped_expert": -0.0010228107973466738,
+      "typed_inv_none_minus_typed_inv_untyped_none": -0.001965491469223868,
+      "typed_inv_minus_resnet18": -0.12935805351608032
+    },
+    "1000": {
+      "pooled_macro_f1": {
+        "gat": 0.5027757962598253,
+        "gat_capacity": 0.5179559848083757,
+        "resnet18": 0.6432894829800878,
+        "typed": 0.5040089109708109,
+        "typed_aug": 0.4983131001733812,
+        "typed_inv": 0.5131946789005949,
+        "typed_inv_expert": 0.5414628703378227,
+        "typed_inv_none": 0.5085156186801514,
+        "typed_inv_untyped_expert": 0.5251675383661386,
+        "typed_inv_untyped_none": 0.5075982803928817,
+        "typed_inv_untyped_pred": 0.5022332807271652,
+        "typed_shuffle": 0.512149362061394
+      },
+      "typed_minus_gat": 0.0012331147109856389,
+      "typed_minus_gat_capacity": -0.013947073837564772,
+      "typed_minus_typed_shuffle": -0.008140451090583145,
+      "typed_aug_minus_typed": -0.005695810797429701,
+      "typed_inv_minus_typed_aug": 0.014881578727213685,
+      "typed_inv_minus_typed_inv_untyped_pred": 0.01096139817342967,
+      "typed_inv_expert_minus_typed_inv": 0.028268191437227808,
+      "typed_inv_none_minus_typed_inv": -0.0046790602204435094,
+      "typed_inv_expert_minus_typed_inv_untyped_expert": 0.01629533197168409,
+      "typed_inv_none_minus_typed_inv_untyped_none": 0.0009173382872696978,
+      "typed_inv_minus_resnet18": -0.13009480407949292
+    },
+    "2000": {
+      "pooled_macro_f1": {
+        "gat": 0.5192117616371135,
+        "gat_capacity": 0.5242989165749841,
+        "resnet18": 0.6289657432310014,
+        "typed": 0.521737245454312,
+        "typed_aug": 0.5134582232369233,
+        "typed_inv": 0.521643256636447,
+        "typed_inv_expert": 0.5199425891314903,
+        "typed_inv_none": 0.5021019589120529,
+        "typed_inv_untyped_expert": 0.5278689818151789,
+        "typed_inv_untyped_none": 0.5076092380993125,
+        "typed_inv_untyped_pred": 0.49991210766695676,
+        "typed_shuffle": 0.503998087380433
+      },
+      "typed_minus_gat": 0.002525483817198526,
+      "typed_minus_gat_capacity": -0.002561671120672071,
+      "typed_minus_typed_shuffle": 0.017739158073879047,
+      "typed_aug_minus_typed": -0.008279022217388743,
+      "typed_inv_minus_typed_aug": 0.0081850333995237,
+      "typed_inv_minus_typed_inv_untyped_pred": 0.021731148969490188,
+      "typed_inv_expert_minus_typed_inv": -0.0017006675049566766,
+      "typed_inv_none_minus_typed_inv": -0.019541297724394058,
+      "typed_inv_expert_minus_typed_inv_untyped_expert": -0.007926392683688666,
+      "typed_inv_none_minus_typed_inv_untyped_none": -0.005507279187259573,
+      "typed_inv_minus_resnet18": -0.10732248659455446
+    }
+  },
+  "combined": {
+    "typed_minus_gat": {
+      "mean": 0.014528467811534329,
+      "sample_sd": 0.021918529816150535,
+      "paired_ci95_conditional_on_fitted_models": [
+        0.003038688408733246,
+        0.026245386093115792
+      ]
+    },
+    "typed_minus_gat_capacity": {
+      "mean": -0.0017627242028455485,
+      "sample_sd": 0.012602830665567423,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.013049775901734579,
+        0.009643055351629959
+      ]
+    },
+    "typed_minus_typed_shuffle": {
+      "mean": 0.008698239906455426,
+      "sample_sd": 0.014595975077158763,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.0015049781421185122,
+        0.019349834348061774
+      ]
+    },
+    "typed_aug_minus_typed": {
+      "mean": -0.011190137740071437,
+      "sample_sd": 0.007393026618947151,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.022157600786110364,
+        -0.0007275114922591755
+      ]
+    },
+    "typed_inv_minus_typed_aug": {
+      "mean": 0.006176669331462122,
+      "sample_sd": 0.009863650493822445,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.0018344091932070501,
+        0.013634490843249978
+      ]
+    },
+    "typed_inv_minus_typed_inv_untyped_pred": {
+      "mean": 0.009186579193402248,
+      "sample_sd": 0.013519635860994328,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.001451716226066831,
+        0.019569857815661444
+      ]
+    },
+    "typed_inv_expert_minus_typed_inv": {
+      "mean": 0.014837227040557899,
+      "sample_sd": 0.015224089062616774,
+      "paired_ci95_conditional_on_fitted_models": [
+        0.0020696268350828824,
+        0.02696719755312549
+      ]
+    },
+    "typed_inv_none_minus_typed_inv": {
+      "mean": -0.0065227390947528345,
+      "sample_sd": 0.012201638376281833,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.01753151740534499,
+        0.0045711722566584905
+      ]
+    },
+    "typed_inv_expert_minus_typed_inv_untyped_expert": {
+      "mean": 0.002448709496882917,
+      "sample_sd": 0.0124784444617552,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.009175360644464734,
+        0.01403416311078404
+      ]
+    },
+    "typed_inv_none_minus_typed_inv_untyped_none": {
+      "mean": -0.0021851441230712476,
+      "sample_sd": 0.003217936122697802,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.010177230684494129,
+        0.006028795727372509
+      ]
+    },
+    "typed_inv_minus_resnet18": {
+      "mean": -0.1222584480633759,
+      "sample_sd": 0.012940166501894838,
+      "paired_ci95_conditional_on_fitted_models": [
+        -0.13984977068186782,
+        -0.10572405358631988
+      ]
+    }
+  }
+}

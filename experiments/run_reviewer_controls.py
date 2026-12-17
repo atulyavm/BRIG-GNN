@@ -44,7 +44,7 @@ def shuffle_relations(graphs, seed):
     return x, changed, edges, torch.as_tensor(labels, device=rel.device), valid
 
 
-def run(folds, output):
+def run(folds, output, offset=0):
     torch.set_float32_matmul_precision("high")
     cv2.setNumThreads(1)
     cache = DATA / "cache_128"
@@ -53,16 +53,18 @@ def run(folds, output):
     ids = (cache / "image_ids.txt").read_text().splitlines()
     images_cuda = torch.as_tensor(images, device="cuda")
     print("Parameter counts:", parameter_count(BRIGNet("typed")), parameter_count(capacity_control()), flush=True)
+    root = RUNS / "three_seed" / f"offset{offset}" if offset else RUNS
+    output = output or root / "review_controls"
     for fold in folds:
-        original = RUNS / f"fold{fold}"
+        original = root / f"fold{fold}"
         out = output / f"fold{fold}"
         out.mkdir(parents=True, exist_ok=True)
         manifest = pd.read_csv(original / "manifest.csv")
         assert manifest.image_id.tolist() == ids
-        labels = torch.as_tensor(manifest.dx.map(CODES.index).to_numpy(), device="cuda")
+        labels = torch.as_tensor(manifest.dx.map(CODES.index).to_numpy(copy=True), device="cuda")
         split = {s: torch.as_tensor(np.flatnonzero(manifest.split.eq(s)), device="cuda")
                  for s in ("train", "val", "test")}
-        seed = 41 + fold
+        seed = 41 + fold + offset
         predicted = np.load(original / "predicted_masks.npy")
         graphs, _ = cache_graphs(out, images, images_cuda, predicted, ids, 42, partitions=partitions)
 
@@ -74,12 +76,16 @@ def run(folds, output):
                             lambda m, rows, altered, _: m(*graph_input(selected_graphs, rows, altered)),
                             labels, np.asarray(ids), split, seed, 5, 64, 1e-3, augmented)
 
+        if offset:
+            fit("typed_aug", lambda: BRIGNet("typed_aug"), graphs, True)
         fit("gat_capacity", capacity_control, graphs)
         fit("typed_shuffle", lambda: BRIGNet("typed"), shuffle_relations(graphs, 1024 + fold))
         fit("typed_inv_untyped_pred", lambda: BRIGNet("gat"), graphs, True)
         for source, mask in [("expert", masks), ("none", np.zeros_like(masks))]:
             alt = replace_mask_geometry(graphs, partitions, mask)
             fit(f"typed_inv_untyped_{source}", lambda: BRIGNet("gat"), alt, True)
+            if offset:
+                fit(f"typed_inv_{source}", lambda: BRIGNet("typed_inv"), alt, True)
             del alt
         (out / "review_controls_complete.json").write_text(json.dumps({"seed": seed}), encoding="utf-8")
 
@@ -87,6 +93,7 @@ def run(folds, output):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--folds", nargs="+", type=int, default=list(range(1, 6)))
-    p.add_argument("--output", type=Path, default=RUNS / "review_controls")
+    p.add_argument("--output", type=Path, default=None)
+    p.add_argument("--offset", type=int, choices=[0,1000,2000], default=0)
     args = p.parse_args()
-    run(args.folds, args.output)
+    run(args.folds, args.output, args.offset)
