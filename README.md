@@ -6,7 +6,7 @@ BRIG-GNN studies whether lesion-boundary information improves superpixel graph c
 
 Across three training seed schedules on the same five lesion-grouped HAM10000 folds, typed attention led untyped attention by +3.98, +0.12, and +0.25 percentage points in pooled macro-F1 (mean +1.45). Standalone BRIG-GNN trailed ResNet-18 by 12.23 points on average. CNN–GNN trailed CNN–CNN by 1.68 points on average, and both rankings held in all three schedules.
 
-The parameter-matched and shuffled-label controls from the original schedule had paired intervals that included zero. The independent effect of boundary labels remains uncertain.
+Across the three schedules, the mean typed advantage was −0.18 points against widened untyped attention and +0.87 points against shuffled edge labels. Both paired 95% intervals included zero. The independent effect of boundary labels remains uncertain.
 
 See the [three-seed results](results/three_seed_summary.json) and [reproduction commands](docs/EXECUTION.md#three-seed-study).
 
